@@ -1,0 +1,472 @@
+:root {
+  --indigo: #10142b;
+  --violet: #3a2e6e;
+  --violet-soft: #574a9e;
+  --amber: #f2a65a;
+  --cyan: #5fd3c4;
+  --mist: #c9d6e3;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --text: #eef1f7;
+  --text-dim: rgba(238, 241, 247, 0.6);
+}
+
+/* ---- Condition themes ---- */
+/* Default = clear/night, matches original look */
+:root,
+[data-weather="clear"] {
+  --accent: #f2a65a;
+  --accent-2: #5fd3c4;
+  --sky-a: rgba(58, 46, 110, 0.85);
+  --sky-b: rgba(95, 211, 196, 0.12);
+  --sky-c: rgba(242, 166, 90, 0.10);
+}
+
+[data-weather="clouds"] {
+  --accent: #cdd6e6;
+  --accent-2: #8fa3c2;
+  --sky-a: rgba(70, 82, 110, 0.85);
+  --sky-b: rgba(140, 155, 180, 0.14);
+  --sky-c: rgba(90, 100, 130, 0.12);
+}
+
+[data-weather="rain"] {
+  --accent: #6fb8e8;
+  --accent-2: #3f7fae;
+  --sky-a: rgba(30, 50, 78, 0.9);
+  --sky-b: rgba(63, 127, 174, 0.18);
+  --sky-c: rgba(20, 40, 65, 0.4);
+}
+
+[data-weather="thunder"] {
+  --accent: #e8d75f;
+  --accent-2: #7a6fd6;
+  --sky-a: rgba(20, 18, 38, 0.95);
+  --sky-b: rgba(122, 111, 214, 0.14);
+  --sky-c: rgba(232, 215, 95, 0.06);
+}
+
+[data-weather="mist"] {
+  --accent: #d8dde3;
+  --accent-2: #9fa8b3;
+  --sky-a: rgba(80, 85, 95, 0.7);
+  --sky-b: rgba(180, 185, 195, 0.10);
+  --sky-c: rgba(120, 125, 135, 0.15);
+}
+
+[data-weather="snow"] {
+  --accent: #eaf4ff;
+  --accent-2: #8fc7e8;
+  --sky-a: rgba(45, 60, 85, 0.85);
+  --sky-b: rgba(180, 220, 255, 0.14);
+  --sky-c: rgba(140, 190, 230, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Atmospheric drifting sky background */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--indigo);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 15%, var(--sky-a), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 80%, var(--sky-b), transparent 55%),
+    radial-gradient(ellipse 60% 60% at 75% 10%, var(--sky-c), transparent 50%);
+  background-size: 180% 180%;
+  animation: drift 30s ease-in-out infinite alternate;
+  transition: background-image 1.1s ease;
+}
+
+@keyframes drift {
+  0%   { background-position: 0% 20%; }
+  100% { background-position: 60% 80%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky { animation: none; }
+}
+
+.stage {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Search */
+.search {
+  display: flex;
+  gap: 8px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 16px;
+  padding: 6px 6px 6px 18px;
+}
+
+.search__input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  padding: 10px 0;
+}
+
+.search__input::placeholder {
+  color: var(--text-dim);
+}
+
+.search__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  flex-shrink: 0;
+}
+
+.search__btn:hover {
+  background: var(--violet-soft);
+}
+
+.search__btn:active {
+  transform: scale(0.94);
+}
+
+.search__btn:focus-visible,
+.search__input:focus-visible {
+  /* outline: 2px solid var(--cyan);
+  outline-offset: 2px; */
+  outline: none;
+}
+
+/* Card */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 24px;
+  padding: 32px 28px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.card__state--idle p,
+.card__state--error p {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 15px;
+  margin: 0;
+}
+
+#error-message {
+  color: var(--amber);
+}
+
+/* Loading */
+.card__state--loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.card__state--loading p {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0;
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--accent-2);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Result */
+.result__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.result__eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  margin: 0 0 6px;
+  transition: color 0.6s ease;
+}
+
+.result__city {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+}
+
+.result__icon {
+  margin-top: -6px;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent));
+  transition: filter 0.6s ease;
+}
+
+.result__hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.result__temp {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  transition: color 0.6s ease;
+}
+
+.result__unit {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--text-dim);
+  margin-top: 10px;
+}
+
+.result__desc {
+  font-size: 15px;
+  color: var(--mist);
+  margin: 4px 0 24px;
+}
+
+/* Instrument panel — signature element */
+.panel {
+  display: flex;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 18px;
+}
+
+.panel__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 12px;
+  border-left: 1px solid var(--glass-border);
+}
+
+.panel__item:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.panel__label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel__value {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 15px;
+  color: var(--accent-2);
+  transition: color 0.6s ease;
+}
+
+@media (max-width: 420px) {
+  .panel {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+  .panel__item {
+    flex: 1 1 45%;
+    border-left: none;
+    padding-left: 0;
+  }
+  .result__temp {
+    font-size: 64px;
+  }
+}
+
+/* ---- Decorative condition layer ---- */
+/* All children hidden by default; data-weather on <html> shows exactly one */
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx__clouds,
+.fx__rain,
+.fx__snow,
+.fx__mist,
+.fx__thunder {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Clouds */
+[data-weather="clouds"] .fx__clouds { opacity: 1; }
+
+.fx__blob {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  max-width: 480px;
+  max-height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(205, 214, 230, 0.10), transparent 70%);
+  filter: blur(6px);
+  animation: cloud-drift 40s ease-in-out infinite alternate;
+}
+
+.fx__blob:nth-child(1) { top: 8%;  left: -10%; animation-duration: 46s; }
+.fx__blob:nth-child(2) { top: 40%; left: 55%;  animation-duration: 38s; animation-delay: -8s; }
+.fx__blob:nth-child(3) { top: 70%; left: 5%;   animation-duration: 52s; animation-delay: -20s; }
+
+@keyframes cloud-drift {
+  from { transform: translateX(0) translateY(0); }
+  to   { transform: translateX(8vw) translateY(4vw); }
+}
+
+/* Rain */
+[data-weather="rain"] .fx__rain { opacity: 0.5; }
+
+.fx__rain {
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgba(200, 225, 245, 0.35) 0px,
+    rgba(200, 225, 245, 0.35) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  background-size: 140% 240px;
+  animation: rain-fall 0.55s linear infinite;
+}
+
+@keyframes rain-fall {
+  from { background-position: 0 0; }
+  to   { background-position: -40px 240px; }
+}
+
+/* Snow */
+[data-weather="snow"] .fx__snow { opacity: 0.8; }
+
+.fx__snow {
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+    radial-gradient(2px 2px at 30% 60%, #fff, transparent),
+    radial-gradient(3px 3px at 50% 15%, #fff, transparent),
+    radial-gradient(2px 2px at 70% 45%, #fff, transparent),
+    radial-gradient(2px 2px at 85% 75%, #fff, transparent),
+    radial-gradient(3px 3px at 95% 30%, #fff, transparent),
+    radial-gradient(2px 2px at 20% 85%, #fff, transparent),
+    radial-gradient(2px 2px at 60% 90%, #fff, transparent);
+  background-size: 100% 100%;
+  animation: snow-fall 9s linear infinite;
+}
+
+@keyframes snow-fall {
+  from { background-position-y: -10%; }
+  to   { background-position-y: 110%; }
+}
+
+/* Mist */
+[data-weather="mist"] .fx__mist { opacity: 1; }
+
+.fx__mist {
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(200, 205, 212, 0.10) 45%, transparent 90%);
+  backdrop-filter: blur(2px);
+  animation: mist-pulse 7s ease-in-out infinite alternate;
+}
+
+@keyframes mist-pulse {
+  from { opacity: 0.55; }
+  to   { opacity: 0.95; }
+}
+
+/* Thunder */
+[data-weather="thunder"] .fx__thunder { opacity: 1; }
+
+.fx__thunder {
+  background: rgba(232, 215, 95, 0.55);
+  opacity: 0;
+  animation: thunder-flash 6.5s ease-in-out infinite;
+}
+
+@keyframes thunder-flash {
+  0%, 92%, 100% { opacity: 0; }
+  93%           { opacity: 0.5; }
+  93.5%         { opacity: 0; }
+  94%           { opacity: 0.35; }
+  94.6%         { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx__blob,
+  .fx__rain,
+  .fx__snow,
+  .fx__mist,
+  .fx__thunder {
+    animation: none;
+  }
+}

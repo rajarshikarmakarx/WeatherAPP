@@ -13,17 +13,17 @@ def main():
     weather = fetch_weather_data()
     display_weather(weather)
 
-def fetch_weather_data():
-    while True:
-        location  = input("Enter Location:").strip()
-        if location:
-            break
-        else:
-            print("Locaiton cannot be empty")    
+def fetch_weather_data(city):
+    # while True:
+    #     location  = input("Enter Location:").strip()
+    #     if location:
+    #         break
+    #     else:
+    #         print("Locaiton cannot be empty")    
     try:
         with open("api_key.txt") as file:
             api_key = file.read().strip()
-        url = BASE_URL + api_key + '&q=' + location
+        url = BASE_URL + api_key + '&q=' + city
         response = requests.get(url)
 
     except requests.exceptions.ConnectionError:
@@ -90,7 +90,18 @@ def display_weather(data):
         Pressure = weather_details['current']['pressure_mb']
         weather_description = weather_details['current']['condition']['text']
         weather_icon = weather_details['current']['condition']['icon']
-        print(Temperature, Feels_like, Humidity, wind_speed, Pressure, weather_description)
+        
+        return {
+            "temperature": Temperature,        
+            "feels_like": Feels_like,
+            "humidity": Humidity,
+            "wind_speed": wind_speed,
+            "pressure": Pressure,
+            "description": weather_description,
+            "icon": weather_icon}
+        
+
+
 
     except KeyError as e:
         print(f"Weather data is missing: {e}")
